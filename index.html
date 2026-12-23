@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MANDI LA 51 · POS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onload="window.__supabaseLoaded=true" onerror="window.__supabaseLoadFailed=true"></script>
+<style>
+:root{--red:#a92327;--red2:#c52c30;--gold:#e6b94d;--ink:#20242b;--muted:#6b7280;--bg:#f4f5f7;--line:#e6e7eb;--green:#169b57}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:#fff;border-bottom:4px solid var(--red);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;border-radius:50%;background:#171717;color:#fff;border:3px solid #d8b45b;display:grid;place-items:center;font-weight:900;font-size:12px;text-align:center}.brand h1{margin:0;color:var(--red);font-size:22px}.brand small{color:var(--muted)}.topright{font-size:13px;color:var(--muted);text-align:right}
+nav{display:flex;gap:8px;padding:12px 18px;overflow:auto;background:#fff;border-bottom:1px solid var(--line)}
+nav button,.btn{border:0;border-radius:10px;padding:11px 14px;background:#eee;color:#333;font-weight:700;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--red);color:white}.btn.gold{background:#fff2c9;color:#654500}.btn.green{background:var(--green);color:white}.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1400px;margin:auto;padding:18px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.85fr);gap:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 2px 8px #1111}.panel h2{font-size:18px;margin:0 0 12px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters input{flex:1;min-width:180px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d8dbe1;border-radius:9px;font:inherit;background:white}textarea{resize:vertical;min-height:66px}
+.categories{display:flex;gap:7px;overflow:auto;padding-bottom:10px}.categories button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 12px;white-space:nowrap}.categories button.active{background:#fff0f0;border-color:var(--red);color:var(--red);font-weight:800}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.product{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;background:#fff;cursor:pointer;min-height:92px}.product:hover{border-color:var(--red);background:#fffafa}.product b{display:block}.price{color:var(--red);font-weight:900;margin-top:7px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:13px}.cartline{padding:10px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:7px}.qty button{width:27px;height:27px;border:0;border-radius:7px;background:#eee;font-weight:900;cursor:pointer}
+.total{font-size:25px;font-weight:900;color:var(--red)}.stack{display:grid;gap:10px}.hidden{display:none!important}.field{display:grid;gap:5px}.field label{font-size:13px;font-weight:700;color:#555}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.metric{background:#fff;border:1px solid var(--line);padding:14px;border-radius:12px}.metric strong{display:block;font-size:20px;margin-top:5px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{color:#666}
+.notice{background:#fff8df;border-left:4px solid var(--gold);padding:10px 12px;border-radius:7px;font-size:13px;margin-bottom:12px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.cart{order:-1}}
+@media(max-width:520px){main{padding:10px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr 1fr}.topright{display:none}header{padding:10px 12px}.brand h1{font-size:18px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">MANDI<br>LA 51</div><div><h1>MANDI LA 51</h1><small>COMIDAS RÁPIDAS · SISTEMA POS</small></div></div><div class="topright">Pedidos WhatsApp<br><b>313 587 1396</b><br><span id="today"></span><br><button id="logoutBtn" class="btn" style="margin-top:8px;display:none">Cerrar sesión</button></div></header>
+<nav id="appNav" class="hidden">
+<button class="active" data-tab="ventas">🛒 Ventas</button><button data-tab="historial">📋 Historial</button><button data-tab="productos">🍔 Productos</button><button data-tab="gastos">💸 Gastos</button><button data-tab="liquidaciones">💰 Liquidaciones</button><button data-tab="cierre">📊 Cierre de caja</button>
+</nav>
+<main>
+<section id="authPanel" class="panel" style="max-width:480px;margin:30px auto">
+<h2>Ingresar a Mandi La 51</h2>
+<p class="muted">Inicia sesión con el correo y la contraseña que registraste en Supabase. Tus ventas y gastos se guardarán en la nube.</p>
+<div class="stack">
+<div class="field"><label>Correo electrónico</label><input id="loginEmail" type="email" autocomplete="username" placeholder="tu correo"></div>
+<div class="field"><label>Contraseña</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div>
+<button type="button" class="btn primary" id="loginBtn">Ingresar</button>
+<p id="authMessage" class="muted" role="status" style="min-height:24px">Preparando conexión…</p>
+</div></section>
+<div id="appContent" class="hidden">
+<section id="ventas">
+<div class="layout">
+<div class="panel">
+<h2>Registrar pedido</h2><div class="notice">Toca un producto para agregarlo al pedido. Los precios corresponden al menú compartido.</div>
+<div class="filters"><input id="search" placeholder="Buscar producto..."></div><div class="categories" id="categories"></div><div class="products" id="products"></div>
+</div>
+<div class="panel cart">
+<h2>Pedido actual</h2><div class="field"><label>Canal de venta</label><select id="channel"><option>Local</option><option>WhatsApp</option><option>Rappi</option><option>DiDi</option></select></div>
+<div class="field" style="margin-top:9px"><label>Forma de pago / estado</label><select id="payment"><option>Efectivo</option><option>Transferencia</option><option>Rappi pendiente de liquidación</option><option>DiDi pendiente de liquidación</option><option>Por cobrar</option></select></div>
+<div id="cart" style="margin-top:10px"><p class="muted">Aún no has agregado productos.</p></div>
+<div class="field"><label>Observaciones para cocina</label><textarea id="notes" placeholder="Ej. sin ensalada, salsa aparte..."></textarea></div>
+<div class="row" style="margin:12px 0"><span>Total del pedido</span><span class="total" id="total">$0</span></div>
+<button class="btn primary" style="width:100%" id="saveSale">Guardar venta</button>
+<button class="btn" style="width:100%;margin-top:7px" id="clearCart">Vaciar pedido</button>
+</div></div>
+</section>
+<section id="historial" class="hidden"><div class="panel"><div class="row"><h2>Ventas registradas</h2><button class="btn" id="exportSales">Exportar CSV</button></div><div id="salesTable"></div></div></section>
+<section id="productos" class="hidden"><div class="panel"><h2>Catálogo cargado desde tu menú</h2><p class="muted">Los precios se pueden ajustar después desde administración. Por ahora se cargan los valores visibles en las tres páginas del menú.</p><div id="productTable"></div></div></section>
+<section id="gastos" class="hidden"><div class="panel"><h2>Registrar gasto</h2><div class="stack"><div class="field"><label>Concepto</label><input id="expenseName" placeholder="Ej. compra de papa"></div><div class="field"><label>Valor</label><input id="expenseValue" type="number" min="0" placeholder="0"></div><div class="field"><label>Tipo</label><select id="expenseType"><option>Compra de insumos</option><option>Servicios</option><option>Personal</option><option>Empaque y desechables</option><option>Otro</option></select></div><button class="btn primary" id="saveExpense">Guardar gasto</button></div><hr><div id="expenseTable"></div></div></section>
+
+<section id="liquidaciones" class="hidden">
+ <div class="panel">
+  <h2>Liquidaciones de Rappi y DiDi</h2>
+  <p class="muted">El total vendido se calcula automáticamente con las ventas registradas en el POS para la plataforma y el periodo que elijas. Solo debes escribir cuánto dinero te consignaron realmente.</p>
+  <div class="layout" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
+   <div class="field"><label>Plataforma</label><select id="settlementPlatform"><option value="rappi">Rappi</option><option value="didi">DiDi</option></select></div>
+   <div class="field"><label>Desde</label><input id="settlementStart" type="date"></div>
+   <div class="field"><label>Hasta</label><input id="settlementEnd" type="date"></div>
+   <div class="field"><label>Dinero realmente consignado</label><input id="settlementReceived" type="number" min="0" step="1" placeholder="Ej. 350000"></div>
+  </div>
+  <div class="cards" style="margin-top:14px">
+   <div class="metric">Real vendido<strong id="settlementSold">$0</strong></div>
+   <div class="metric">Real consignado<strong id="settlementReal">$0</strong></div>
+   <div class="metric">Diferencia por conciliar<strong id="settlementDiff">$0</strong></div>
+  </div>
+  <p id="settlementHint" class="muted">Selecciona plataforma y fechas para calcular las ventas.</p>
+  <div class="field"><label>Observaciones (opcional)</label><input id="settlementNotes" placeholder="Ej. consignación recibida en la cuenta"></div>
+  <button class="btn primary" id="saveSettlement" style="margin-top:12px">Guardar liquidación</button>
+  <hr><h2>Liquidaciones registradas</h2><div id="settlementTable"></div>
+ </div>
+</section>
+
+<section id="cierre" class="hidden"><div class="cards"><div class="metric">Ventas del día<strong id="daySales">$0</strong></div><div class="metric">Gastos registrados<strong id="dayExpenses">$0</strong></div><div class="metric">Saldo antes de otros costos<strong id="dayNet">$0</strong></div></div><div class="panel"><h2>Resumen del día</h2><p class="muted">Este saldo es ventas menos gastos registrados; todavía no descuenta costos unitarios ni comisiones no ingresadas.</p><div id="channelSummary"></div></div></section>
+</div>
+</main>
+<script>
+let products=[
+["Arepa Burger","Papás y platos",6000],["Sencillas","Papás y platos",8500],["Súper","Papás y platos",10000],["Mandi Pincho","Papás y platos",10000],["Mandi Burger","Papás y platos",11000],["Mandi Queso","Papás y platos",12000],["Mandi Pollo","Papás y platos",12500],["Mandi Bombón de pollo","Papás y platos",12500],["Mandi Tocineta","Papás y platos",13000],
+["Mandi Queso – Maicitos","Otros platos",13000],["Longui Papas","Otros platos",11000],["Longui Yumbo","Otros platos",13500],["Longui Pollo","Otros platos",14500],["Picada de carnes frías","Otros platos",14000],["Chuzo","Otros platos",16000],
+["Hamburguesa Sencilla","Hamburguesas y perros",9000],["Hamburguesa Express","Hamburguesas y perros",11500],["Hamburguesa Especial","Hamburguesas y perros",15000],["Hamburguesa Doble queso","Hamburguesas y perros",17000],["Hamburguesa Doble todo","Hamburguesas y perros",21000],
+["Perro Sencillo","Hamburguesas y perros",10000],["Perra","Hamburguesas y perros",14000],["Perro Especial","Hamburguesas y perros",15000],
+["2 Mandi Bombón de pollo","Promociones",23000],["2 Mandi Pollo","Promociones",23000],["2 Mandi Tocineta","Promociones",24500],["2 Picadas de carnes frías","Promociones",25000],
+["Papitas adicionales","Adiciones",2000]
+];
+let additions=[["Arepa",200],["Salchicha",400],["Coctelero",600],["Maicitos",1000],["Huevo de codorniz (3 und.)",2000],["Pincho de pollo",2800],["Carnes frías",5500],["Carne de hamburguesa",3000],["Arepa media tela con queso",4000],["Tocineta",4000],["Pollo desmechado",4000],["Longaniza",4000],["Bombón de pollo",5000],["Chuzo",6500]];
+const SUPABASE_URL='https://jegxflpvawvnnalwgdax.supabase.co';
+const SUPABASE_KEY='sb_publishable_cPMnrUDFzecMMOynxQZMnA_fOTH60CY';
+const supabaseLib = window.supabase && window.supabase.createClient ? window.supabase : (window.supabase && window.supabase.default ? window.supabase.default : null);
+const sbClient = supabaseLib && supabaseLib.createClient ? supabaseLib.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+window.addEventListener('error', e => { const m=document.getElementById('authMessage'); if(m) m.textContent='Error del sistema: '+(e.message||'No se pudo ejecutar el programa.'); });
+window.addEventListener('unhandledrejection', e => { const m=document.getElementById('authMessage'); if(m) m.textContent='Error de conexión: '+(e.reason && e.reason.message ? e.reason.message : String(e.reason||'Error inesperado')); });
+const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(n)||0);
+let cart=[],category='Todos',salesData=[],expensesData=[],settlementsData=[],currentUser=null;
+document.getElementById('today').textContent=new Date().toLocaleDateString('es-CO');
+const $=id=>document.getElementById(id);
+function showApp(){ $('authPanel').classList.add('hidden');$('appNav').classList.remove('hidden');$('appContent').classList.remove('hidden');$('logoutBtn').style.display='inline-block'; }
+function showLogin(message=''){ $('authPanel').classList.remove('hidden');$('appNav').classList.add('hidden');$('appContent').classList.add('hidden');$('logoutBtn').style.display='none';$('authMessage').textContent=message; }
+async function loadCloudData(){
+  let p=await sbClient.from('products').select('id,name,category,price,active,sort_order').eq('active',true).order('sort_order',{ascending:true});
+  if(p.error) throw p.error;
+  if(!p.data || p.data.length===0){
+    const seed=[...products.map((x,i)=>({name:x[0],category:x[1],price:x[2],active:true,sort_order:i})),...additions.map((x,i)=>({name:x[0],category:'Adiciones',price:x[1],active:true,sort_order:products.length+i}))];
+    const ins=await sbClient.from('products').insert(seed).select('id,name,category,price,active,sort_order');
+    if(ins.error) throw new Error('No se pudo cargar el catálogo inicial: '+ins.error.message);
+    p={data:ins.data,error:null};
+  }
+  products=(p.data||[]).filter(x=>x.category!=='Adiciones').map(x=>[x.name,x.category,Number(x.price),x.id]);
+  additions=(p.data||[]).filter(x=>x.category==='Adiciones').map(x=>[x.name,Number(x.price),x.id]);
+  const [s,e,l]=await Promise.all([
+    sbClient.from('sales').select('*, sale_items(*)').order('sale_date',{ascending:false}),
+    sbClient.from('expenses').select('*').order('expense_date',{ascending:false}),
+    sbClient.from('platform_settlements').select('*').order('created_at',{ascending:false})
+  ]);
+  if(s.error) throw s.error; if(e.error) throw e.error; if(l.error) throw l.error;
+  salesData=(s.data||[]).map(x=>({id:x.id,date:x.sale_date,channel:({local:'Local',whatsapp:'WhatsApp',rappi:'Rappi',didi:'DiDi'}[x.channel]||x.channel),payment:({efectivo:'Efectivo',transferencia:'Transferencia',pendiente_plataforma:'Pendiente de liquidación',otro:'Por cobrar'}[x.payment_method]||x.payment_method),items:(x.sale_items||[]).map(i=>({name:i.product_name,qty:i.quantity,price:Number(i.unit_price)})),total:Number(x.total),notes:x.notes||''}));
+  expensesData=(e.data||[]).map(x=>({date:x.expense_date,name:x.description,value:Number(x.amount),type:x.category}));
+  settlementsData=l.data||[];
+  renderCategories();renderProducts();renderProductsTable();refresh();
+}
+async function signIn(){
+  if(!sbClient){$('authMessage').textContent='No se pudo cargar el módulo de conexión. Verifica que el computador tenga internet, recarga la página y vuelve a intentar. Si continúa, avísame.';return;}
+  const email=$('loginEmail').value.trim(),password=$('loginPassword').value;
+  if(!email||!password){$('authMessage').textContent='Escribe tu correo y contraseña.';return;}
+  $('loginBtn').disabled=true;$('authMessage').textContent='Conectando...';
+  try {
+    const {data,error}=await sbClient.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    currentUser=data.user;
+    await loadCloudData();
+    showApp();
+  } catch(err) {
+    $('authMessage').textContent='No se pudo iniciar sesión: '+(err && err.message ? err.message : 'Error inesperado.');
+  } finally { $('loginBtn').disabled=false; }
+}
+$('loginBtn').addEventListener('click', function(){ signIn().catch(err=>{ $('authMessage').textContent='Error al iniciar: '+(err && err.message ? err.message : String(err)); }); });
+$('logoutBtn').addEventListener('click', async()=>{ $('logoutBtn').disabled=true; try { const {error}=await sbClient.auth.signOut(); if(error) throw error; currentUser=null; cart=[]; showLogin('Sesión cerrada correctamente. Ingresa nuevamente para continuar.'); } catch(err){ alert('No se pudo cerrar la sesión: '+(err.message||String(err))); } finally { $('logoutBtn').disabled=false; } });
+sbClient?.auth.onAuthStateChange((event,session)=>{ if(event==='SIGNED_OUT'){ currentUser=null; showLogin('Sesión cerrada. Ingresa para continuar.'); } });
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')signIn()});
+async function init(){
+ if(!sbClient){showLogin('No se pudo cargar la conexión de Supabase. Comprueba tu internet y vuelve a abrir el archivo.');return;}
+ try { const {data:{session},error}=await sbClient.auth.getSession(); if(error) throw error;
+ if(session){currentUser=session.user;try{await loadCloudData();showApp();}catch(err){showLogin('Error cargando información: '+err.message);}}
+ else showLogin();
+ } catch(err) { showLogin('No se pudo comprobar la sesión: '+(err && err.message ? err.message : 'Error inesperado.')); }
+}
+function renderCategories(){let cats=['Todos',...new Set(products.map(p=>p[1])),'Adiciones'];$('categories').innerHTML=cats.map(c=>`<button class="${c===category?'active':''}" data-cat="${c}">${c}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderCategories();renderProducts()})}
+function renderProducts(){let q=$('search').value.toLowerCase();let list=category==='Adiciones'?additions.map(x=>[x[0],'Adiciones',x[1]]):products.filter(p=>(category==='Todos'||p[1]===category));list=list.filter(p=>p[0].toLowerCase().includes(q));$('products').innerHTML=list.map(p=>`<button class="product" data-add="${p[0].replaceAll('"','&quot;')}" data-price="${p[2]}"><b>${p[0]}</b><span class="muted">${p[1]}</span><span class="price">${money(p[2])}</span></button>`).join('');document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add,+b.dataset.price))}
+function add(name,price){let item=cart.find(x=>x.name===name);if(item)item.qty++;else cart.push({name,price,qty:1});renderCart()}
+function renderCart(){let el=$('cart');if(!cart.length){el.innerHTML='<p class="muted">Aún no has agregado productos.</p>'}else el.innerHTML=cart.map((x,i)=>`<div class="cartline"><div class="row"><b>${x.name}</b><b>${money(x.price*x.qty)}</b></div><div class="row"><span class="muted">${money(x.price)} c/u</span><div class="qty"><button data-dec="${i}">−</button>${x.qty}<button data-inc="${i}">+</button><button data-del="${i}" title="Quitar">×</button></div></div></div>`).join('');document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart[+b.dataset.inc].qty++;renderCart()});document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{let i=+b.dataset.dec;cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);renderCart()});document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);renderCart()});$('total').textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0))}
+$('search').oninput=renderProducts;
+$('clearCart').onclick=()=>{cart=[];renderCart();$('notes').value=''};
+$('saveSale').onclick=async()=>{
+ if(!cart.length)return alert('Agrega al menos un producto.');
+ const ch=({Local:'local',WhatsApp:'whatsapp',Rappi:'rappi',DiDi:'didi'}[$('channel').value]);
+ const payLabel=$('payment').value;const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Transferencia'?'transferencia':payLabel==='Por cobrar'?'otro':'pendiente_plataforma';
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ $('saveSale').disabled=true;
+ const {data:sale,error}=await sbClient.from('sales').insert({sale_date:new Date().toISOString(),channel:ch,payment_method:pm,subtotal:total,discount:0,total,platform_commission:0,platform_net:total,notes:$('notes').value}).select().single();
+ if(error){$('saveSale').disabled=false;return alert('No se pudo guardar la venta: '+error.message);}
+ const rows=cart.map(x=>({sale_id:sale.id,product_name:x.name,quantity:x.qty,unit_price:x.price,line_total:x.price*x.qty,notes:null}));
+ const {error:itemError}=await sbClient.from('sale_items').insert(rows);
+ $('saveSale').disabled=false;
+ if(itemError){alert('La venta se guardó, pero hubo un problema guardando sus productos: '+itemError.message+'。No repitas la venta; avísame para corregirla.');await loadCloudData();return;}
+ cart=[];renderCart();$('notes').value='';alert('¡Venta guardada en la nube!');await loadCloudData();
+};
+function renderSales(){let a=salesData.slice();$('salesTable').innerHTML=a.length?`<table><tr><th>Fecha</th><th>Canal</th><th>Pago</th><th>Total</th></tr>${a.map(s=>`<tr><td>${new Date(s.date).toLocaleString('es-CO')}</td><td>${s.channel}</td><td>${s.payment}</td><td><b>${money(s.total)}</b></td></tr>`).join('')}</table>`:'<p class="muted">Aún no hay ventas.</p>'}
+function renderProductsTable(){$('productTable').innerHTML=`<p class="notice">Este catálogo inicial todavía debe revisarse contra las tres imágenes del menú definitivo antes de operar con ventas reales.</p><table><tr><th>Producto</th><th>Categoría</th><th>Precio</th></tr>${products.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${money(p[2])}</td></tr>`).join('')}${additions.map(p=>`<tr><td>${p[0]}</td><td>Adiciones</td><td>${money(p[1])}</td></tr>`).join('')}</table>`}
+$('saveExpense').onclick=async()=>{let name=$('expenseName').value.trim(),value=+$('expenseValue').value;if(!name||value<=0)return alert('Escribe concepto y valor válido.');$('saveExpense').disabled=true;const {error}=await sbClient.from('expenses').insert({expense_date:new Date().toISOString(),category:$('expenseType').value,description:name,amount:value});$('saveExpense').disabled=false;if(error)return alert('No se pudo guardar el gasto: '+error.message);$('expenseName').value='';$('expenseValue').value='';await loadCloudData();alert('Gasto guardado en la nube.')};
+function renderExpenses(){let a=expensesData.slice();$('expenseTable').innerHTML=a.length?`<table><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Valor</th></tr>${a.map(x=>`<tr><td>${new Date(x.date).toLocaleDateString('es-CO')}</td><td>${x.name}</td><td>${x.type}</td><td>${money(x.value)}</td></tr>`).join('')}</table>`:'<p class="muted">Aún no hay gastos.</p>'}
+
+function settlementRange(){
+ const start=$('settlementStart').value, end=$('settlementEnd').value, platform=$('settlementPlatform').value;
+ if(!start||!end||end<start) return {start,end,platform,sold:0,valid:false};
+ const from=new Date(start+'T00:00:00'), to=new Date(end+'T23:59:59.999');
+ const sold=salesData.filter(x=>({Rappi:'rappi',DiDi:'didi'}[x.channel]===platform) && new Date(x.date)>=from && new Date(x.date)<=to).reduce((a,x)=>a+x.total,0);
+ return {start,end,platform,sold,valid:true};
+}
+function updateSettlementPreview(){
+ const r=settlementRange(), received=Number($('settlementReceived').value||0);
+ $('settlementSold').textContent=money(r.sold);
+ $('settlementReal').textContent=money(received);
+ $('settlementDiff').textContent=money(r.sold-received);
+ $('settlementHint').textContent=!r.start||!r.end?'Selecciona las fechas del periodo.':!r.valid?'La fecha final no puede ser anterior a la inicial.':'Total calculado a partir de las ventas Rappi/DiDi guardadas en el POS.';
+}
+function renderSettlements(){
+ const rows=settlementsData.map(x=>`<tr><td>${x.platform==='rappi'?'Rappi':'DiDi'}</td><td>${x.period_start||''} al ${x.period_end||''}</td><td>${money(Number(x.gross_amount||0))}</td><td>${money(Number(x.net_received||0))}</td><td>${money(Number(x.gross_amount||0)-Number(x.net_received||0))}</td></tr>`).join('');
+ $('settlementTable').innerHTML=rows?`<table><tr><th>Plataforma</th><th>Periodo</th><th>Real vendido</th><th>Real consignado</th><th>Diferencia</th></tr>${rows}</table>`:'<p class="muted">Aún no hay liquidaciones registradas.</p>';
+}
+$('settlementPlatform').addEventListener('change',updateSettlementPreview);
+$('settlementStart').addEventListener('change',updateSettlementPreview);
+$('settlementEnd').addEventListener('change',updateSettlementPreview);
+$('settlementReceived').addEventListener('input',updateSettlementPreview);
+$('saveSettlement').onclick=async()=>{
+ const r=settlementRange(), received=Number($('settlementReceived').value);
+ if(!r.valid)return alert('Selecciona un periodo válido.');
+ if(!Number.isFinite(received)||received<0)return alert('Escribe el valor realmente consignado.');
+ $('saveSettlement').disabled=true;
+ const payload={platform:r.platform,period_start:r.start,period_end:r.end,gross_amount:r.sold,commission:0,adjustments:0,net_expected:r.sold,net_received:received,received_at:new Date().toISOString(),notes:$('settlementNotes').value.trim()};
+ const {error}=await sbClient.from('platform_settlements').insert(payload);
+ $('saveSettlement').disabled=false;
+ if(error)return alert('No se pudo guardar la liquidación: '+error.message);
+ $('settlementReceived').value='';$('settlementNotes').value='';
+ await loadCloudData();updateSettlementPreview();alert('Liquidación guardada en la nube.');
+};
+
+function renderClose(){let d=new Date().toDateString(),s=salesData.filter(x=>new Date(x.date).toDateString()===d),e=expensesData.filter(x=>new Date(x.date).toDateString()===d),st=s.reduce((a,x)=>a+x.total,0),et=e.reduce((a,x)=>a+x.value,0);$('daySales').textContent=money(st);$('dayExpenses').textContent=money(et);$('dayNet').textContent=money(st-et);let map={};s.forEach(x=>map[x.channel]=(map[x.channel]||0)+x.total);$('channelSummary').innerHTML=Object.keys(map).length?`<table><tr><th>Canal</th><th>Ventas</th></tr>${Object.entries(map).map(([k,v])=>`<tr><td>${k}</td><td>${money(v)}</td></tr>`).join('')}</table>`:'<p class="muted">Sin ventas hoy.</p>'}
+function refresh(){renderSales();renderExpenses();renderSettlements();renderClose();updateSettlementPreview()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('#appContent > section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));refresh()});
+$('exportSales').onclick=()=>{let rows=[['fecha','canal','pago','productos','total'],...salesData.map(s=>[s.date,s.channel,s.payment,s.items.map(x=>`${x.qty} ${x.name}`).join('; '),s.total])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='ventas-mandi-la-51.csv';a.click();URL.revokeObjectURL(a.href)};
+try {
+ const now=new Date(), today=now.toISOString().slice(0,10);
+ $('settlementStart').value=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10);
+ $('settlementEnd').value=today;
+ renderCategories();renderProducts();renderCart();renderProductsTable();updateSettlementPreview();init();
+ } catch(err) { showLogin('El sistema encontró un error al abrir: '+(err && err.message ? err.message : String(err))); }
+</script></body></html>
