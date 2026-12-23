@@ -23,15 +23,18 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #d8dbe1;border-ra
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{color:#666}
 .notice{background:#fff8df;border-left:4px solid var(--gold);padding:10px 12px;border-radius:7px;font-size:13px;margin-bottom:12px}
 
+@page{size:80mm auto;margin:0}
 @media print{
+ html,body{width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}
  body *{visibility:hidden!important}
  #printArea,#printArea *{visibility:visible!important}
- #printArea{display:block!important;position:absolute;left:0;top:0;width:72mm;padding:2mm;color:#000;background:#fff;font:12px Arial,sans-serif}
- #printArea h2{font-size:17px;text-align:center;margin:0 0 5px}
+ #printArea{display:block!important;position:absolute;left:0;top:0;width:80mm;max-width:80mm;margin:0;padding:1.5mm 2mm 2mm;box-sizing:border-box;color:#000;background:#fff;font:14px/1.25 Arial,sans-serif;overflow-wrap:anywhere}
+ #printArea h2{font-size:20px;line-height:1.15;text-align:center;margin:0 0 3px}
  #printArea .center{text-align:center}
- #printArea .line{border-top:1px dashed #000;margin:7px 0}
- #printArea .item{display:flex;justify-content:space-between;gap:6px;margin:5px 0}
- #printArea .small{font-size:11px}
+ #printArea .line{border-top:1px dashed #000;margin:4px 0}
+ #printArea .item{display:flex;justify-content:flex-start;gap:5px;margin:3px 0;font-size:15px;line-height:1.2}
+ #printArea .small{font-size:12px}
+ #printArea b{font-weight:700}
 }
 #printArea{display:none}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.cart{order:-1}}
