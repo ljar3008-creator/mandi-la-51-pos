@@ -28,7 +28,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;bord
  html,body{width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}
  body *{visibility:hidden!important}
  #printArea,#printArea *{visibility:visible!important}
- #printArea{display:block!important;position:static!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 2mm!important;box-sizing:border-box;color:#000;background:#fff;font:14px/1.25 Arial,sans-serif;overflow-wrap:anywhere}
+ #printArea{display:block!important;position:absolute;left:0;top:0;width:80mm;max-width:80mm;margin:0;padding:0 2mm 0;box-sizing:border-box;color:#000;background:#fff;font:14px/1.25 Arial,sans-serif;overflow-wrap:anywhere}
  #printArea h2{font-size:20px;line-height:1.15;text-align:center;margin:0 0 3px}
  #printArea .center{text-align:center}
  #printArea .line{border-top:1px dashed #000;margin:4px 0}
@@ -182,16 +182,13 @@ function escPrint(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function printKitchenComanda(sale,items,channel,notes,customerInfo){
  const area=$('printArea');
  const date=new Date(sale.sale_date||Date.now()).toLocaleString('es-CO');
-
  area.innerHTML=`<h2>MANDI LA 51</h2><div class="center small">COMANDA DE COCINA</div><div class="line"></div>
  <div><b>Pedido:</b> ${escPrint(String(sale.id).slice(-8))}</div><div><b>Fecha:</b> ${escPrint(date)}</div><div><b>Canal:</b> ${escPrint(channel)}</div>
  ${customerInfo?`<div class="line"></div><b>Información del cliente:</b><div>${escPrint(customerInfo).replace(/\n/g,'<br>')}</div>`:''}
  <div class="line"></div>${items.map(x=>`<div class="item"><b>${escPrint(x.qty)} x ${escPrint(x.name)}</b></div>`).join('')}
  ${notes?`<div class="line"></div><b>Observaciones para cocina:</b><div>${escPrint(notes).replace(/\n/g,'<br>')}</div>`:''}
  <div class="line"></div><div class="center small">Mandi La 51 · Gracias</div>`;
-}
-  window.print();
-}
+ window.print();
 }
 $('saveSale').onclick=async()=>{
  if(!cart.length)return alert('Agrega al menos un producto.');
