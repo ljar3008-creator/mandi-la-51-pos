@@ -189,7 +189,7 @@ function printKitchenComanda(sale,items,channel,notes,customerInfo){
  ${notes?`<div class="line"></div><b>Observaciones para cocina:</b><div>${escPrint(notes).replace(/\n/g,'<br>')}</div>`:''}
  <div class="line"></div><div class="center small">Mandi La 51 · Gracias</div>`;
  window.print();
-
+}
 $('saveSale').onclick=async()=>{
  if(!cart.length)return alert('Agrega al menos un producto.');
  const channelLabel=$('channel').value;
