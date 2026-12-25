@@ -308,7 +308,9 @@ const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Bancolombia'?'bancolombia'
 const cashAmount=pm==='combinado'?Number($('cashAmount').value):0;
 const bancolombiaAmount=pm==='combinado'?Number($('bancolombiaAmount').value):0;
 const nequiAmount=pm==='combinado'?Number($('nequiAmount').value):0;
- const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
+
+const deliveryFee=channelLabel==='WhatsApp'?Number($('deliveryFee').value):0;
+const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
 const total=subtotal+deliveryFee;
  if(pm==='combinado'){
  const sumaPagos=cashAmount+bancolombiaAmount+nequiAmount;
