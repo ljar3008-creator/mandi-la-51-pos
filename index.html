@@ -63,7 +63,17 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;bord
 <div class="filters"><input id="search" placeholder="Buscar producto..."></div><div class="categories" id="categories"></div><div class="products" id="products"></div>
 </div>
 <div class="panel cart">
-<h2>Pedido actual</h2><div class="field"><label>Canal de venta</label><select id="channel"><option>Local</option><option>WhatsApp</option><option>Rappi</option><option>DiDi</option>
+<h2>Pedido actual</h2>
+<div class="field">
+<label>Canal de venta</label>
+<select id="channel">
+<option>Local</option>
+<option>WhatsApp</option>
+<option>Rappi</option>
+<option>DiDi</option>
+</select>
+</div>
+
 <div class="field hidden" id="deliveryField" style="margin-top:9px">
 <label>Valor del domicilio</label>
 <select id="deliveryFee">
@@ -76,8 +86,17 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;bord
 <option value="6000">$6.000</option>
 </select>
 </div>
-</select></div>
- <div class="field" style="margin-top:9px"><label>Forma de pago / estado</label><select id="payment"><option>Efectivo</option><option>Transferencia</option><option>Rappi pendiente de liquidación</option><option>DiDi pendiente de liquidación</option><option>Por cobrar</option></select></div>
+
+<div class="field" style="margin-top:9px">
+<label>Forma de pago / estado</label>
+<select id="payment">
+<option>Efectivo</option>
+<option>Transferencia</option>
+<option>Rappi pendiente de liquidación</option>
+<option>DiDi pendiente de liquidación</option>
+<option>Por cobrar</option>
+</select>
+</div>option>Rappi pendiente de liquidación</option><option>DiDi pendiente de liquidación</option><option>Por cobrar</option></select></div>
 <div id="cart" style="margin-top:10px"><p class="muted">Aún no has agregado productos.</p></div>
 <div class="field"><label>Observaciones para cocina</label><textarea id="notes" placeholder="Ej. sin ensalada, salsa aparte..."></textarea></div>
 <div class="field"><label>Información del cliente (opcional)</label><textarea id="customerInfo" placeholder="Escribe aquí nombre, teléfono, dirección u otra información necesaria..."></textarea></div>
