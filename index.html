@@ -63,8 +63,21 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;bord
 <div class="filters"><input id="search" placeholder="Buscar producto..."></div><div class="categories" id="categories"></div><div class="products" id="products"></div>
 </div>
 <div class="panel cart">
-<h2>Pedido actual</h2><div class="field"><label>Canal de venta</label><select id="channel"><option>Local</option><option>WhatsApp</option><option>Rappi</option><option>DiDi</option></select></div>
-<div class="field" style="margin-top:9px"><label>Forma de pago / estado</label><select id="payment"><option>Efectivo</option><option>Transferencia</option><option>Rappi pendiente de liquidación</option><option>DiDi pendiente de liquidación</option><option>Por cobrar</option></select></div>
+<h2>Pedido actual</h2><div class="field"><label>Canal de venta</label><select id="channel"><option>Local</option><option>WhatsApp</option><option>Rappi</option><option>DiDi</option>
+<div class="field hidden" id="deliveryField" style="margin-top:9px">
+<label>Valor del domicilio</label>
+<select id="deliveryFee">
+<option value="0">Domicilio gratis</option>
+<option value="1000">$1.000</option>
+<option value="2000">$2.000</option>
+<option value="3000">$3.000</option>
+<option value="4000">$4.000</option>
+<option value="5000">$5.000</option>
+<option value="6000">$6.000</option>
+</select>
+</div>
+</select></div>
+ <div class="field" style="margin-top:9px"><label>Forma de pago / estado</label><select id="payment"><option>Efectivo</option><option>Transferencia</option><option>Rappi pendiente de liquidación</option><option>DiDi pendiente de liquidación</option><option>Por cobrar</option></select></div>
 <div id="cart" style="margin-top:10px"><p class="muted">Aún no has agregado productos.</p></div>
 <div class="field"><label>Observaciones para cocina</label><textarea id="notes" placeholder="Ej. sin ensalada, salsa aparte..."></textarea></div>
 <div class="field"><label>Información del cliente (opcional)</label><textarea id="customerInfo" placeholder="Escribe aquí nombre, teléfono, dirección u otra información necesaria..."></textarea></div>
@@ -141,7 +154,7 @@ async function loadCloudData(){
     sbClient.from('platform_settlements').select('*').order('created_at',{ascending:false})
   ]);
   if(s.error) throw s.error; if(e.error) throw e.error; if(l.error) throw l.error;
-  salesData=(s.data||[]).map(x=>({id:x.id,date:x.sale_date,channel:({local:'Local',whatsapp:'WhatsApp',rappi:'Rappi',didi:'DiDi'}[x.channel]||x.channel),payment:({efectivo:'Efectivo',transferencia:'Transferencia',pendiente_plataforma:'Pendiente de liquidación',otro:'Por cobrar'}[x.payment_method]||x.payment_method),items:(x.sale_items||[]).map(i=>({name:i.product_name,qty:i.quantity,price:Number(i.unit_price)})),total:Number(x.total),notes:x.notes||''}));
+  salesData=(s.data||[]).map(x=>({id:x.id,date:x.sale_date,channel:({local:'Local',whatsapp:'WhatsApp',rappi:'Rappi',didi:'DiDi'}[x.channel]||x.channel),payment:({efectivo:'Efectivo',transferencia:'Transferencia',pendiente_plataforma:'Pendiente de liquidación',otro:'Por cobrar'}[x.payment_method]||x.payment_method),items:(x.sale_items||[]).map(i=>({name:i.product_name,qty:i.quantity,price:Number(i.unit_price)})),subtotal:Number(x.subtotal),deliveryFee:Number(x.delivery_fee||0),total:Number(x.total),notes:x.notes||''}));
   expensesData=(e.data||[]).map(x=>({date:x.expense_date,name:x.description,value:Number(x.amount),type:x.category}));
   settlementsData=l.data||[];
   renderCategories();renderProducts();renderProductsTable();refresh();
@@ -175,7 +188,8 @@ async function init(){
 function renderCategories(){let cats=['Todos',...new Set(products.map(p=>p[1])),'Adiciones'];$('categories').innerHTML=cats.map(c=>`<button class="${c===category?'active':''}" data-cat="${c}">${c}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderCategories();renderProducts()})}
 function renderProducts(){let q=$('search').value.toLowerCase();let list=category==='Adiciones'?additions.map(x=>[x[0],'Adiciones',x[1]]):products.filter(p=>(category==='Todos'||p[1]===category));list=list.filter(p=>p[0].toLowerCase().includes(q));$('products').innerHTML=list.map(p=>`<button class="product" data-add="${p[0].replaceAll('"','&quot;')}" data-price="${p[2]}"><b>${p[0]}</b><span class="muted">${p[1]}</span><span class="price">${money(p[2])}</span></button>`).join('');document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add,+b.dataset.price))}
 function add(name,price){let item=cart.find(x=>x.name===name);if(item)item.qty++;else cart.push({name,price,qty:1});renderCart()}
-function renderCart(){let el=$('cart');if(!cart.length){el.innerHTML='<p class="muted">Aún no has agregado productos.</p>'}else el.innerHTML=cart.map((x,i)=>`<div class="cartline"><div class="row"><b>${x.name}</b><b>${money(x.price*x.qty)}</b></div><div class="row"><span class="muted">${money(x.price)} c/u</span><div class="qty"><button data-dec="${i}">−</button>${x.qty}<button data-inc="${i}">+</button><button data-del="${i}" title="Quitar">×</button></div></div></div>`).join('');document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart[+b.dataset.inc].qty++;renderCart()});document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{let i=+b.dataset.dec;cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);renderCart()});document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);renderCart()});$('total').textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0))}
+function renderCart(){let el=$('cart');if(!cart.length){el.innerHTML='<p class="muted">Aún no has agregado productos.</p>'}else el.innerHTML=cart.map((x,i)=>`<div class="cartline"><div class="row"><b>${x.name}</b><b>${money(x.price*x.qty)}</b></div><div class="row"><span class="muted">${money(x.price)} c/u</span><div class="qty"><button data-dec="${i}">−</button>${x.qty}<button data-inc="${i}">+</button><button data-del="${i}" title="Quitar">×</button></div></div></div>`).join('');document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart[+b.dataset.inc].qty++;renderCart()});document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{let i=+b.dataset.dec;cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);renderCart()});document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);renderCart()});const deliveryFee=$('channel').value==='WhatsApp'?Number($('deliveryFee').value):0;
+$('total').textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0)+deliveryFee)}
 $('search').oninput=renderProducts;
 $('clearCart').onclick=()=>{cart=[];renderCart();$('notes').value='';$('customerInfo').value=''};
 function escPrint(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -190,19 +204,30 @@ function printKitchenComanda(sale,items,channel,notes,customerInfo){
  <div class="line"></div><div class="center small">Mandi La 51 · Gracias</div>`;
  window.print();
 }
+
+
+$('channel').addEventListener('change',()=>{
+ const isWhatsApp=$('channel').value==='WhatsApp';
+ $('deliveryField').classList.toggle('hidden',!isWhatsApp);
+ if(!isWhatsApp)$('deliveryFee').value='0';
+ renderCart();
+});
+$('deliveryFee').addEventListener('change',renderCart);
+
 $('saveSale').onclick=async()=>{
  if(!cart.length)return alert('Agrega al menos un producto.');
  const channelLabel=$('channel').value;
  const ch=({Local:'local',WhatsApp:'whatsapp',Rappi:'rappi',DiDi:'didi'}[channelLabel]);
  const payLabel=$('payment').value;const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Transferencia'?'transferencia':payLabel==='Por cobrar'?'otro':'pendiente_plataforma';
  const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
- const kitchenNotes=$('notes').value.trim();
- const customerInfo=$('customerInfo').value.trim();
+ const deliveryFee=channelLabel==='WhatsApp'?Number($('deliveryFee').value):0;
+const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
+const total=subtotal+deliveryFee;
  const combinedNotes=[kitchenNotes?`Observaciones para cocina: ${kitchenNotes}`:'',customerInfo?`Información del cliente: ${customerInfo}`:''].filter(Boolean).join('\n\n');
  const itemsForPrint=cart.map(x=>({name:x.name,qty:x.qty,price:x.price}));
  $('saveSale').disabled=true;
- const {data:sale,error}=await sbClient.from('sales').insert({sale_date:new Date().toISOString(),channel:ch,payment_method:pm,subtotal:total,discount:0,total,platform_commission:0,platform_net:total,notes:combinedNotes}).select().single();
- if(error){$('saveSale').disabled=false;return alert('No se pudo guardar la venta: '+error.message);}
+ const {data:sale,error}=await sbClient.from('sales').insert({sale_date:new Date().toISOString(),channel:ch,payment_method:pm,subtotal,total,delivery_fee:deliveryFee,discount:0,platform_commission:0,platform_net:total,notes:combinedNotes}).select().single();
+  if(error){$('saveSale').disabled=false;return alert('No se pudo guardar la venta: '+error.message);}
  const rows=cart.map(x=>({sale_id:sale.id,product_name:x.name,quantity:x.qty,unit_price:x.price,line_total:x.price*x.qty,notes:null}));
  const {error:itemError}=await sbClient.from('sale_items').insert(rows);
  $('saveSale').disabled=false;
@@ -212,7 +237,19 @@ $('saveSale').onclick=async()=>{
  if(ch==='local'||ch==='whatsapp') printKitchenComanda(sale,itemsForPrint,channelLabel,kitchenNotes,customerInfo);
  alert('¡Venta guardada en la nube!'+((ch==='local'||ch==='whatsapp')?' Se abrió la impresión de la comanda.':''));
 };
-function renderSales(){let a=salesData.slice();$('salesTable').innerHTML=a.length?`<table><tr><th>Fecha</th><th>Canal</th><th>Pago</th><th>Total</th></tr>${a.map(s=>`<tr><td>${new Date(s.date).toLocaleString('es-CO')}</td><td>${s.channel}</td><td>${s.payment}</td><td><b>${money(s.total)}</b></td></tr>`).join('')}</table>`:'<p class="muted">Aún no hay ventas.</p>'}
+function renderSales(){
+ let a=salesData.slice();
+ $('salesTable').innerHTML=a.length?`<table>
+ <tr><th>Fecha</th><th>Canal</th><th>Pago</th><th>Domicilio</th><th>Total</th></tr>
+ ${a.map(s=>`<tr>
+ <td>${new Date(s.date).toLocaleString('es-CO')}</td>
+ <td>${s.channel}</td>
+ <td>${s.payment}</td>
+ <td>${s.deliveryFee?money(s.deliveryFee):'Gratis / No aplica'}</td>
+ <td><b>${money(s.total)}</b></td>
+ </tr>`).join('')}
+ </table>`:'<p class="muted">Aún no hay ventas.</p>';
+}
 function renderProductsTable(){$('productTable').innerHTML=`<p class="notice">Este catálogo inicial todavía debe revisarse contra las tres imágenes del menú definitivo antes de operar con ventas reales.</p><table><tr><th>Producto</th><th>Categoría</th><th>Precio</th></tr>${products.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${money(p[2])}</td></tr>`).join('')}${additions.map(p=>`<tr><td>${p[0]}</td><td>Adiciones</td><td>${money(p[1])}</td></tr>`).join('')}</table>`}
 $('saveExpense').onclick=async()=>{let name=$('expenseName').value.trim(),value=+$('expenseValue').value;if(!name||value<=0)return alert('Escribe concepto y valor válido.');$('saveExpense').disabled=true;const {error}=await sbClient.from('expenses').insert({expense_date:new Date().toISOString(),category:$('expenseType').value,description:name,amount:value});$('saveExpense').disabled=false;if(error)return alert('No se pudo guardar el gasto: '+error.message);$('expenseName').value='';$('expenseValue').value='';await loadCloudData();alert('Gasto guardado en la nube.')};
 function renderExpenses(){let a=expensesData.slice();$('expenseTable').innerHTML=a.length?`<table><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Valor</th></tr>${a.map(x=>`<tr><td>${new Date(x.date).toLocaleDateString('es-CO')}</td><td>${x.name}</td><td>${x.type}</td><td>${money(x.value)}</td></tr>`).join('')}</table>`:'<p class="muted">Aún no hay gastos.</p>'}
