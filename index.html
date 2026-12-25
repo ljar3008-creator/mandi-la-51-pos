@@ -219,7 +219,6 @@ $('saveSale').onclick=async()=>{
  const channelLabel=$('channel').value;
  const ch=({Local:'local',WhatsApp:'whatsapp',Rappi:'rappi',DiDi:'didi'}[channelLabel]);
  const payLabel=$('payment').value;const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Transferencia'?'transferencia':payLabel==='Por cobrar'?'otro':'pendiente_plataforma';
- const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
  const deliveryFee=channelLabel==='WhatsApp'?Number($('deliveryFee').value):0;
 const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
 const total=subtotal+deliveryFee;
