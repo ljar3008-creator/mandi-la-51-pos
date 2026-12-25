@@ -288,10 +288,10 @@ $('payment').addEventListener('change',()=>{
  $('mixedPaymentFields').classList.toggle('hidden',!isMixed);
 
  if(!isMixed){
-  $('cashAmount').value='0';
-  $('bancolombiaAmount').value='0';
-  $('nequiAmount').value='0';
- }
+  $('cashAmount').value='';
+  $('bancolombiaAmount').value='';
+  $('nequiAmount').value='';
+}
 });
 
 $('deliveryField').classList.toggle('hidden',$('channel').value!=='WhatsApp');
