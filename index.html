@@ -321,8 +321,22 @@ const total=subtotal+deliveryFee;
  const combinedNotes=[kitchenNotes?`Observaciones para cocina: ${kitchenNotes}`:'',customerInfo?`Información del cliente: ${customerInfo}`:''].filter(Boolean).join('\n\n');
  const itemsForPrint=cart.map(x=>({name:x.name,qty:x.qty,price:x.price}));
  $('saveSale').disabled=true;
-const {data:sale,error}=await sbClient.from('sales').insert({sale_date:new Date().toISOString(),channel:ch,payment_method:pm,payment_received:(ch==='rappi'||ch==='didi')?null:$('paymentReceived').value==='true',subtotal,total,delivery_fee:deliveryFee,discount:0,platform_commission:0,platform_net:total,notes:combinedNotes}).select().single();
-  if(error){$('saveSale').disabled=false;return alert('No se pudo guardar la venta: '+error.message);}
+const {data:sale,error}=await sbClient.from('sales').insert({
+ sale_date:new Date().toISOString(),
+ channel:ch,
+ payment_method:pm,
+ payment_received:(ch==='rappi'||ch==='didi')?null:$('paymentReceived').value==='true',
+ cash_amount:cashAmount,
+ bancolombia_amount:bancolombiaAmount,
+ nequi_amount:nequiAmount,
+ subtotal,
+ total,
+ delivery_fee:deliveryFee,
+ discount:0,
+ platform_commission:0,
+ platform_net:total,
+ notes:combinedNotes
+}).select().single();  if(error){$('saveSale').disabled=false;return alert('No se pudo guardar la venta: '+error.message);}
  const rows=cart.map(x=>({sale_id:sale.id,product_name:x.name,quantity:x.qty,unit_price:x.price,line_total:x.price*x.qty,notes:null}));
  const {error:itemError}=await sbClient.from('sale_items').insert(rows);
  $('saveSale').disabled=false;
