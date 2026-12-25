@@ -249,8 +249,6 @@ $('channel').addEventListener('change',()=>{
 $('deliveryField').classList.toggle('hidden',$('channel').value!=='WhatsApp');
 $('paymentReceivedField').classList.toggle('hidden',$('channel').value==='Rappi'||$('channel').value==='DiDi');
 $('deliveryFee').addEventListener('change',renderCart);
-$('deliveryField').classList.toggle('hidden',$('channel').value!=='WhatsApp');
-$('deliveryFee').addEventListener('change',renderCart);
 
 $('saveSale').onclick=async()=>{
  if(!cart.length)return alert('Agrega al menos un producto.');
