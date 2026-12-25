@@ -310,6 +310,14 @@ const bancolombiaAmount=pm==='combinado'?Number($('bancolombiaAmount').value):0;
 const nequiAmount=pm==='combinado'?Number($('nequiAmount').value):0;
  const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
 const total=subtotal+deliveryFee;
+ if(pm==='combinado'){
+ const sumaPagos=cashAmount+bancolombiaAmount+nequiAmount;
+
+ if(sumaPagos!==total){
+  alert('Los valores de efectivo, Bancolombia y Nequi deben sumar exactamente '+money(total));
+  return;
+ }
+}
  const combinedNotes=[kitchenNotes?`Observaciones para cocina: ${kitchenNotes}`:'',customerInfo?`Información del cliente: ${customerInfo}`:''].filter(Boolean).join('\n\n');
  const itemsForPrint=cart.map(x=>({name:x.name,qty:x.qty,price:x.price}));
  $('saveSale').disabled=true;
