@@ -106,6 +106,21 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;bord
     <option value="false">No</option>
   </select>
 </div>
+
+<div id="mixedPaymentFields" class="hidden" style="margin-top:9px">
+  <div class="field">
+    <label>Valor recibido en efectivo</label>
+    <input id="cashAmount" type="number" min="0" value="0">
+  </div>
+  <div class="field">
+    <label>Valor recibido por Bancolombia</label>
+    <input id="bancolombiaAmount" type="number" min="0" value="0">
+  </div>
+  <div class="field">
+    <label>Valor recibido por Nequi</label>
+    <input id="nequiAmount" type="number" min="0" value="0">
+  </div>
+</div>
 <div id="cart" style="margin-top:10px"><p class="muted">Aún no has agregado productos.</p></div>
 <div class="field"><label>Observaciones para cocina</label><textarea id="notes" placeholder="Ej. sin ensalada, salsa aparte..."></textarea></div>
 <div class="field"><label>Información del cliente (opcional)</label><textarea id="customerInfo" placeholder="Escribe aquí nombre, teléfono, dirección u otra información necesaria..."></textarea></div>
@@ -256,8 +271,10 @@ function printKitchenComanda(sale,items,channel,notes,customerInfo){
 
 
 $('channel').addEventListener('change',()=>{
-const channel=$('channel').value.trim().toLowerCase(); const isWhatsApp=channel==='whatsapp';
-const isPlatform=channel==='rappi'||channel==='didi';
+ const channel=$('channel').value.trim().toLowerCase();
+ const isWhatsApp=channel==='whatsapp';
+ const isPlatform=channel==='rappi'||channel==='didi';
+
  $('deliveryField').classList.toggle('hidden',!isWhatsApp);
  if(!isWhatsApp)$('deliveryFee').value='0';
 
@@ -266,8 +283,20 @@ const isPlatform=channel==='rappi'||channel==='didi';
  renderCart();
 });
 
+$('payment').addEventListener('change',()=>{
+ const isMixed=$('payment').value==='Pago combinado';
+ $('mixedPaymentFields').classList.toggle('hidden',!isMixed);
+
+ if(!isMixed){
+  $('cashAmount').value='0';
+  $('bancolombiaAmount').value='0';
+  $('nequiAmount').value='0';
+ }
+});
+
 $('deliveryField').classList.toggle('hidden',$('channel').value!=='WhatsApp');
 $('paymentReceivedField').classList.toggle('hidden',$('channel').value==='Rappi'||$('channel').value==='DiDi');
+$('mixedPaymentFields').classList.toggle('hidden',$('payment').value!=='Pago combinado');
 $('deliveryFee').addEventListener('change',renderCart);
 
 $('saveSale').onclick=async()=>{
@@ -275,8 +304,11 @@ $('saveSale').onclick=async()=>{
  const channelLabel=$('channel').value;
  const ch=({Local:'local',WhatsApp:'whatsapp',Rappi:'rappi',DiDi:'didi'}[channelLabel]);
 const payLabel=$('payment').value;
-const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Bancolombia'?'bancolombia':payLabel==='Nequi'?'nequi':payLabel==='Por cobrar'?'otro':'pendiente_plataforma'; const deliveryFee=channelLabel==='WhatsApp'?Number($('deliveryFee').value):0;
-const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
+const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Bancolombia'?'bancolombia':payLabel==='Nequi'?'nequi':payLabel==='Pago combinado'?'combinado':payLabel==='Por cobrar'?'otro':'pendiente_plataforma';
+const cashAmount=pm==='combinado'?Number($('cashAmount').value):0;
+const bancolombiaAmount=pm==='combinado'?Number($('bancolombiaAmount').value):0;
+const nequiAmount=pm==='combinado'?Number($('nequiAmount').value):0;
+ const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
 const total=subtotal+deliveryFee;
  const combinedNotes=[kitchenNotes?`Observaciones para cocina: ${kitchenNotes}`:'',customerInfo?`Información del cliente: ${customerInfo}`:''].filter(Boolean).join('\n\n');
  const itemsForPrint=cart.map(x=>({name:x.name,qty:x.qty,price:x.price}));
