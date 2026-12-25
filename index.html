@@ -231,6 +231,7 @@ $('channel').addEventListener('change',()=>{
  if(!isWhatsApp)$('deliveryFee').value='0';
  renderCart();
 });
+$('deliveryField').classList.toggle('hidden',$('channel').value!=='WhatsApp');
 $('deliveryFee').addEventListener('change',renderCart);
 
 $('saveSale').onclick=async()=>{
