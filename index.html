@@ -174,7 +174,7 @@ async function loadCloudData(){
     sbClient.from('platform_settlements').select('*').order('created_at',{ascending:false})
   ]);
   if(s.error) throw s.error; if(e.error) throw e.error; if(l.error) throw l.error;
-  salesData=(s.data||[]).map(x=>({id:x.id,date:x.sale_date,channel:({local:'Local',whatsapp:'WhatsApp',rappi:'Rappi',didi:'DiDi'}[x.channel]||x.channel),payment:({efectivo:'Efectivo',transferencia:'Transferencia',pendiente_plataforma:'Pendiente de liquidación',otro:'Por cobrar'}[x.payment_method]||x.payment_method),items:(x.sale_items||[]).map(i=>({name:i.product_name,qty:i.quantity,price:Number(i.unit_price)})),subtotal:Number(x.subtotal),deliveryFee:Number(x.delivery_fee||0),total:Number(x.total),notes:x.notes||''}));
+  salesData=(s.data||[]).map(x=>({id:x.id,date:x.sale_date,channel:({local:'Local',whatsapp:'WhatsApp',rappi:'Rappi',didi:'DiDi'}[x.channel]||x.channel),payment:({efectivo:'Efectivo',transferencia:'Transferencia',bancolombia:'Bancolombia',nequi:'Nequi',pendiente_plataforma:'Pendiente de liquidación',otro:'Por cobrar'}[x.payment_method]||x.payment_method),items:(x.sale_items||[]).map(i=>({name:i.product_name,qty:i.quantity,price:Number(i.unit_price)})),subtotal:Number(x.subtotal),deliveryFee:Number(x.delivery_fee||0),total:Number(x.total),notes:x.notes||''}));
   expensesData=(e.data||[]).map(x=>({date:x.expense_date,name:x.description,value:Number(x.amount),type:x.category}));
   settlementsData=l.data||[];
   renderCategories();renderProducts();renderProductsTable();refresh();
@@ -239,8 +239,8 @@ $('saveSale').onclick=async()=>{
  if(!cart.length)return alert('Agrega al menos un producto.');
  const channelLabel=$('channel').value;
  const ch=({Local:'local',WhatsApp:'whatsapp',Rappi:'rappi',DiDi:'didi'}[channelLabel]);
- const payLabel=$('payment').value;const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Transferencia'?'transferencia':payLabel==='Por cobrar'?'otro':'pendiente_plataforma';
- const deliveryFee=channelLabel==='WhatsApp'?Number($('deliveryFee').value):0;
+const payLabel=$('payment').value;
+const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Bancolombia'?'bancolombia':payLabel==='Nequi'?'nequi':payLabel==='Por cobrar'?'otro':'pendiente_plataforma'; const deliveryFee=channelLabel==='WhatsApp'?Number($('deliveryFee').value):0;
 const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
 const total=subtotal+deliveryFee;
  const combinedNotes=[kitchenNotes?`Observaciones para cocina: ${kitchenNotes}`:'',customerInfo?`Información del cliente: ${customerInfo}`:''].filter(Boolean).join('\n\n');
