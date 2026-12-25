@@ -98,6 +98,13 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;bord
   <option>Por cobrar</option>
 </select>
 </div>
+ <div class="field" id="paymentReceivedField" style="margin-top:9px">
+  <label>¿Pago recibido?</label>
+  <select id="paymentReceived">
+    <option value="true">Sí</option>
+    <option value="false">No</option>
+  </select>
+</div>
 <div id="cart" style="margin-top:10px"><p class="muted">Aún no has agregado productos.</p></div>
 <div class="field"><label>Observaciones para cocina</label><textarea id="notes" placeholder="Ej. sin ensalada, salsa aparte..."></textarea></div>
 <div class="field"><label>Información del cliente (opcional)</label><textarea id="customerInfo" placeholder="Escribe aquí nombre, teléfono, dirección u otra información necesaria..."></textarea></div>
@@ -227,10 +234,21 @@ function printKitchenComanda(sale,items,channel,notes,customerInfo){
 
 
 $('channel').addEventListener('change',()=>{
- const isWhatsApp=$('channel').value==='WhatsApp';
+ const channel=$('channel').value;
+ const isWhatsApp=channel==='WhatsApp';
+ const isPlatform=channel==='Rappi'||channel==='DiDi';
+
  $('deliveryField').classList.toggle('hidden',!isWhatsApp);
  if(!isWhatsApp)$('deliveryFee').value='0';
+
+ $('paymentReceivedField').classList.toggle('hidden',isPlatform);
+
  renderCart();
+});
+
+$('deliveryField').classList.toggle('hidden',$('channel').value!=='WhatsApp');
+$('paymentReceivedField').classList.toggle('hidden',$('channel').value==='Rappi'||$('channel').value==='DiDi');
+$('deliveryFee').addEventListener('change',renderCart);
 });
 $('deliveryField').classList.toggle('hidden',$('channel').value!=='WhatsApp');
 $('deliveryFee').addEventListener('change',renderCart);
@@ -246,7 +264,7 @@ const total=subtotal+deliveryFee;
  const combinedNotes=[kitchenNotes?`Observaciones para cocina: ${kitchenNotes}`:'',customerInfo?`Información del cliente: ${customerInfo}`:''].filter(Boolean).join('\n\n');
  const itemsForPrint=cart.map(x=>({name:x.name,qty:x.qty,price:x.price}));
  $('saveSale').disabled=true;
- const {data:sale,error}=await sbClient.from('sales').insert({sale_date:new Date().toISOString(),channel:ch,payment_method:pm,subtotal,total,delivery_fee:deliveryFee,discount:0,platform_commission:0,platform_net:total,notes:combinedNotes}).select().single();
+const {data:sale,error}=await sbClient.from('sales').insert({sale_date:new Date().toISOString(),channel:ch,payment_method:pm,payment_received:(ch==='rappi'||ch==='didi')?null:$('paymentReceived').value==='true',subtotal,total,delivery_fee:deliveryFee,discount:0,platform_commission:0,platform_net:total,notes:combinedNotes}).select().single();
   if(error){$('saveSale').disabled=false;return alert('No se pudo guardar la venta: '+error.message);}
  const rows=cart.map(x=>({sale_id:sale.id,product_name:x.name,quantity:x.qty,unit_price:x.price,line_total:x.price*x.qty,notes:null}));
  const {error:itemError}=await sbClient.from('sale_items').insert(rows);
