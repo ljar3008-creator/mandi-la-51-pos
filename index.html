@@ -240,28 +240,7 @@ function printKitchenComanda(sale,items,channel,notes,customerInfo){
  const area=$('printArea');
  const date=new Date(sale.sale_date||Date.now()).toLocaleString('es-CO');
  area.innerHTML=`<h2>MANDI LA 51</h2><div class="center small">COMANDA DE COCINA</div><div class="line"></div>
- <div><b>Pedido:</b> ${escPrint(String(sale.id).slice(-8))}</div><div><b>Fecha:</b> ${escPrint(date)}</div><di
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- v><b>Canal:</b> ${escPrint(channel)}</div>
+ <div><b>Pedido:</b> ${escPrint(String(sale.id).slice(-8))}</div><div><b>Fecha:</b> ${escPrint(date)}</div><div><b>Canal:</b> ${escPrint(channel)}</div>
  ${customerInfo?`<div class="line"></div><b>Información del cliente:</b><div>${escPrint(customerInfo).replace(/\n/g,'<br>')}</div>`:''}
  <div class="line"></div>${items.map(x=>`<div class="item"><b>${escPrint(x.qty)} x ${escPrint(x.name)}</b></div>`).join('')}
  ${notes?`<div class="line"></div><b>Observaciones para cocina:</b><div>${escPrint(notes).replace(/\n/g,'<br>')}</div>`:''}
@@ -320,8 +299,10 @@ const total=subtotal+deliveryFee;
   return;
  }
 }
- const combinedNotes=[kitchenNotes?`Observaciones para cocina: ${kitchenNotes}`:'',customerInfo?`Información del cliente: ${customerInfo}`:''].filter(Boolean).join('\n\n');
- const itemsForPrint=cart.map(x=>({name:x.name,qty:x.qty,price:x.price}));
+const kitchenNotes=$('notes').value.trim();
+const customerInfo=$('customerInfo').value.trim();
+const combinedNotes=[kitchenNotes?`Observaciones para cocina: ${kitchenNotes}`:'',customerInfo?`Información del cliente: ${customerInfo}`:''].filter(Boolean).join('\n\n');
+const itemsForPrint=cart.map(x=>({name:x.name,qty:x.qty,price:x.price}));
  $('saveSale').disabled=true;
 const {data:sale,error}=await sbClient.from('sales').insert({
  sale_date:new Date().toISOString(),
