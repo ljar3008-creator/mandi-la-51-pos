@@ -109,15 +109,15 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;bord
 <div id="mixedPaymentFields" class="hidden" style="margin-top:9px">
   <div class="field">
     <label>Valor recibido en efectivo</label>
-<input id="cashAmount" type="number" min="0" placeholder="0">
+<input id="cashAmount" type="text" min="0" placeholder="0">
   </div>
   <div class="field">
     <label>Valor recibido por Bancolombia</label>
-<input id="bancolombiaAmount" type="number" min="0" placeholder="0">
+<input id="bancolombiaAmount"type="text" min="0" placeholder="0">
   </div>
   <div class="field">
     <label>Valor recibido por Nequi</label>
-<input id="nequiAmount" type="number" min="0" placeholder="0">
+<input id="nequiAmount" type="text" min="0" placeholder="0">
   </div>
 </div>
 <div id="cart" style="margin-top:10px"><p class="muted">Aún no has agregado productos.</p></div>
@@ -250,6 +250,9 @@ function printKitchenComanda(sale,items,channel,notes,customerInfo){
 
 $('channel').addEventListener('change',()=>{
  const channel=$('channel').value.trim().toLowerCase();
+
+
+ 
  const isWhatsApp=channel==='whatsapp';
  const isPlatform=channel==='rappi'||channel==='didi';
 
@@ -267,6 +270,25 @@ $('payment').addEventListener('change',()=>{
 
  if(!isMixed){
   $('cashAmount').value='';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
   $('bancolombiaAmount').value='';
   $('nequiAmount').value='';
 }
