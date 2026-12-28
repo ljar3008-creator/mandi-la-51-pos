@@ -276,7 +276,9 @@ $('deliveryField').classList.toggle('hidden',$('channel').value!=='WhatsApp');
 $('paymentReceivedField').classList.toggle('hidden',$('channel').value==='Rappi'||$('channel').value==='DiDi');
 $('mixedPaymentFields').classList.toggle('hidden',$('payment').value!=='Pago combinado');
 $('deliveryFee').addEventListener('change',renderCart);
-
+['cashAmount','bancolombiaAmount','nequiAmount','deliveryFee'].forEach(id=>{
+ $(id).addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+});
 $('saveSale').onclick=async()=>{
  if(!cart.length)return alert('Agrega al menos un producto.');
  const channelLabel=$('channel').value;
