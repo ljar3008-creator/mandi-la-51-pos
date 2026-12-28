@@ -391,8 +391,58 @@ $('saveSettlement').onclick=async()=>{
  await loadCloudData();updateSettlementPreview();alert('Liquidación guardada en la nube.');
 };
 
-function renderClose(){let d=new Date().toDateString(),s=salesData.filter(x=>new Date(x.date).toDateString()===d),e=expensesData.filter(x=>new Date(x.date).toDateString()===d),st=s.reduce((a,x)=>a+x.total,0),et=e.reduce((a,x)=>a+x.value,0);$('daySales').textContent=money(st);$('dayExpenses').textContent=money(et);$('dayNet').textContent=money(st-et);let map={};s.forEach(x=>map[x.channel]=(map[x.channel]||0)+x.total);$('channelSummary').innerHTML=Object.keys(map).length?`<table><tr><th>Canal</th><th>Ventas</th></tr>${Object.entries(map).map(([k,v])=>`<tr><td>${k}</td><td>${money(v)}</td></tr>`).join('')}</table>`:'<p class="muted">Sin ventas hoy.</p>'}
-function refresh(){renderSales();renderExpenses();renderSettlements();renderClose();updateSettlementPreview()}
+function renderClose(){
+ const d=new Date().toDateString();
+ const s=salesData.filter(x=>new Date(x.date).toDateString()===d);
+ const e=expensesData.filter(x=>new Date(x.date).toDateString()===d);
+
+ const st=s.reduce((a,x)=>a+x.total,0);
+ const et=e.reduce((a,x)=>a+x.value,0);
+
+ const efectivo=s.reduce((a,x)=>a+x.cashAmount,0);
+ const bancolombia=s.reduce((a,x)=>a+x.bancolombiaAmount,0);
+ const nequi=s.reduce((a,x)=>a+x.nequiAmount,0);
+
+ const rappi=s.filter(x=>x.channel==='Rappi').reduce((a,x)=>a+x.total,0);
+ const didi=s.filter(x=>x.channel==='DiDi').reduce((a,x)=>a+x.total,0);
+
+ const recibido=efectivo+bancolombia+nequi;
+ const disponible=recibido-et;
+
+ $('daySales').textContent=money(st);
+ $('dayExpenses').textContent=money(et);
+ $('dayNet').textContent=money(disponible);
+
+ let map={};
+ s.forEach(x=>map[x.channel]=(map[x.channel]||0)+x.total);
+
+ $('channelSummary').innerHTML=`
+ <h3>Ventas por canal</h3>
+ <table>
+ <tr><th>Canal</th><th>Ventas</th></tr>
+ ${['Local','WhatsApp','Rappi','DiDi'].map(k=>`
+ <tr><td>${k}</td><td>${money(map[k]||0)}</td></tr>
+ `).join('')}
+ </table>
+
+ <h3>Dinero recibido</h3>
+ <table>
+ <tr><th>Medio de pago</th><th>Valor</th></tr>
+ <tr><td>Efectivo</td><td>${money(efectivo)}</td></tr>
+ <tr><td>Bancolombia</td><td>${money(bancolombia)}</td></tr>
+ <tr><td>Nequi</td><td>${money(nequi)}</td></tr>
+ <tr><th>Total recibido</th><th>${money(recibido)}</th></tr>
+ </table>
+
+ <h3>Pendiente de liquidación</h3>
+ <table>
+ <tr><td>Rappi</td><td>${money(rappi)}</td></tr>
+ <tr><td>DiDi</td><td>${money(didi)}</td></tr>
+ <tr><th>Total pendiente</th><th>${money(rappi+didi)}</th></tr>
+ </table>
+ `;
+}
+ function refresh(){renderSales();renderExpenses();renderSettlements();renderClose();updateSettlementPreview()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('#appContent > section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));refresh()});
 $('exportSales').onclick=()=>{let rows=[['fecha','canal','pago','productos','total'],...salesData.map(s=>[s.date,s.channel,s.payment,s.items.map(x=>`${x.qty} ${x.name}`).join('; '),s.total])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='ventas-mandi-la-51.csv';a.click();URL.revokeObjectURL(a.href)};
 try {
