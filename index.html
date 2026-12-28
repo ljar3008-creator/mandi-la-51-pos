@@ -196,8 +196,7 @@ async function loadCloudData(){
     sbClient.from('platform_settlements').select('*').order('created_at',{ascending:false})
   ]);
   if(s.error) throw s.error; if(e.error) throw e.error; if(l.error) throw l.error;
-  salesData=(s.data||[]).map(x=>({id:x.id,date:x.sale_date,channel:({local:'Local',whatsapp:'WhatsApp',rappi:'Rappi',didi:'DiDi'}[x.channel]||x.channel),payment:({efectivo:'Efectivo',transferencia:'Transferencia',bancolombia:'Bancolombia',nequi:'Nequi',pendiente_plataforma:'Pendiente de liquidación',otro:'Por cobrar'}[x.payment_method]||x.payment_method),items:(x.sale_items||[]).map(i=>({name:i.product_name,qty:i.quantity,price:Number(i.unit_price)})),subtotal:Number(x.subtotal),deliveryFee:Number(x.delivery_fee||0),total:Number(x.total),notes:x.notes||''}));
-  expensesData=(e.data||[]).map(x=>({date:x.expense_date,name:x.description,value:Number(x.amount),type:x.category}));
+salesData=(s.data||[]).map(x=>({id:x.id,date:x.sale_date,channel:({local:'Local',whatsapp:'WhatsApp',rappi:'Rappi',didi:'DiDi'}[x.channel]||x.channel),payment:({efectivo:'Efectivo',transferencia:'Transferencia',bancolombia:'Bancolombia',nequi:'Nequi',combinado:'Pago combinado',pendiente_plataforma:'Pendiente de liquidación',otro:'Por cobrar'}[x.payment_method]||x.payment_method),cashAmount:Number(x.cash_amount||0),bancolombiaAmount:Number(x.bancolombia_amount||0),nequiAmount:Number(x.nequi_amount||0),paymentReceived:x.payment_received,items:(x.sale_items||[]).map(i=>({name:i.product_name,qty:i.quantity,price:Number(i.unit_price)})),subtotal:Number(x.subtotal),deliveryFee:Number(x.delivery_fee||0),total:Number(x.total),notes:x.notes||''}));  expensesData=(e.data||[]).map(x=>({date:x.expense_date,name:x.description,value:Number(x.amount),type:x.category}));
   settlementsData=l.data||[];
   renderCategories();renderProducts();renderProductsTable();refresh();
 }
@@ -259,6 +258,7 @@ $('channel').addEventListener('change',()=>{
  $('deliveryField').classList.toggle('hidden',!isWhatsApp);
  if(!isWhatsApp)$('deliveryFee').value='0';
 
+ 
  $('paymentReceivedField').classList.toggle('hidden',isPlatform);
 
  renderCart();
@@ -270,24 +270,6 @@ $('payment').addEventListener('change',()=>{
 
  if(!isMixed){
   $('cashAmount').value='';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   
   $('bancolombiaAmount').value='';
   $('nequiAmount').value='';
@@ -355,11 +337,16 @@ const {data:sale,error}=await sbClient.from('sales').insert({
 function renderSales(){
  let a=salesData.slice();
  $('salesTable').innerHTML=a.length?`<table>
- <tr><th>Fecha</th><th>Canal</th><th>Pago</th><th>Domicilio</th><th>Total</th></tr>
+ <tr><th>Fecha</th><th>Canal</th><th>Pago</th><th>Detalle recibido</th><th>Domicilio</th><th>Total</th></tr>
  ${a.map(s=>`<tr>
  <td>${new Date(s.date).toLocaleString('es-CO')}</td>
  <td>${s.channel}</td>
  <td>${s.payment}</td>
+ <td>${s.payment==='Pago combinado'?
+ 'Efectivo: '+money(s.cashAmount)+'<br>Bancolombia: '+money(s.bancolombiaAmount)+'<br>Nequi: '+money(s.nequiAmount):
+ s.payment==='Pendiente de liquidación'?'Pendiente de plataforma':
+ s.payment==='Por cobrar'?'Pendiente de cobro':
+ s.paymentReceived===false?'Pago no recibido':s.payment}</td>
  <td>${s.deliveryFee?money(s.deliveryFee):'Gratis / No aplica'}</td>
  <td><b>${money(s.total)}</b></td>
  </tr>`).join('')}
