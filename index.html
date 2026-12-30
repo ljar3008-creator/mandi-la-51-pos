@@ -289,16 +289,17 @@ $('saveSale').onclick=async()=>{
  const ch=({Local:'local',WhatsApp:'whatsapp',Rappi:'rappi',DiDi:'didi'}[channelLabel]);
 const payLabel=$('payment').value;
 const pm=payLabel==='Efectivo'?'efectivo':payLabel==='Bancolombia'?'bancolombia':payLabel==='Nequi'?'nequi':payLabel==='Pago combinado'?'combinado':payLabel==='Por cobrar'?'otro':'pendiente_plataforma';
-const cashAmount=pm==='combinado'?Number($('cashAmount').value):pm==='efectivo'?total:0;
-const bancolombiaAmount=pm==='combinado'?Number($('bancolombiaAmount').value):pm==='bancolombia'?total:0;
-const nequiAmount=pm==='combinado'?Number($('nequiAmount').value):pm==='nequi'?total:0;
 
 const deliveryFee=channelLabel==='WhatsApp'?Number($('deliveryFee').value):0;
 const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
 const total=subtotal+deliveryFee;
- if(pm==='combinado'){
- const sumaPagos=cashAmount+bancolombiaAmount+nequiAmount;
 
+const cashAmount=pm==='combinado'?Number($('cashAmount').value):pm==='efectivo'?total:0;
+const bancolombiaAmount=pm==='combinado'?Number($('bancolombiaAmount').value):pm==='bancolombia'?total:0;
+const nequiAmount=pm==='combinado'?Number($('nequiAmount').value):pm==='nequi'?total:0;
+
+if(pm==='combinado'){
+ const sumaPagos=cashAmount+bancolombiaAmount+nequiAmount;
  if(sumaPagos!==total){
   alert('Los valores de efectivo, Bancolombia y Nequi deben sumar exactamente '+money(total));
   return;
