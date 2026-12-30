@@ -25,12 +25,15 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;bord
 @page{size:80mm auto;margin:0}
 
 @media print{
- html,body{
+html,body{
   width:80mm!important;
+  height:auto!important;
+  min-height:0!important;
   margin:0!important;
   padding:0!important;
   background:#fff!important;
- }
+  overflow:hidden!important;
+}
  body > *:not(#printArea){
   display:none!important;
  }
